@@ -12,6 +12,7 @@
   --layer-4: #9c36b5;
   --box: #1c7ed6;
   --box-fill: rgba(28, 126, 214, 0.08);
+  --task: #d6336c;
   --bar-size: 76px;
   color-scheme: light;
 }
@@ -102,6 +103,17 @@ body {
 #score g.selected * {
   fill: var(--layer);
   stroke: var(--layer);
+}
+
+/* The layer a task brings out (src/drawer.js, task profiles): the marks the task is about take the
+   task's colour and everything else keeps its ink. Verovio strokes with currentColor, and a fill
+   set on the group leaves a child's own fill="none" alone, so a hairpin stays open. A selected
+   note still colours what hangs inside it, its lyric and its articulation included. */
+#app[data-layer='lines'] #score :is(g.slur, g.tie, g.octave, g.pedal, g.hairpin, g.gliss),
+#app[data-layer='marks'] #score :is(g.artic, g.fermata, g.trill, g.mordent, g.turn, g.arpeg, g.ornam),
+#app[data-layer='lyrics'] #score g.verse {
+  color: var(--task);
+  fill: var(--task);
 }
 
 #box {
@@ -850,6 +862,27 @@ dialog .stats button {
   font-weight: 600;
 }
 
+/* Task profiles: the strip's task button, the list of tasks, and the pad of a task that only
+   checks. Sideways the pad is two wide, so whatever spans takes the whole row. */
+#drawer .span {
+  grid-column: 1 / -1;
+}
+
+#drawer .strip button.task {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+#drawer .task-title {
+  align-self: center;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-weight: 600;
+}
+
 #drawer .view-label {
   grid-column: span 2;
   align-self: center;
@@ -934,6 +967,15 @@ dialog .stats button {
   #drawer .frame.wide,
   #drawer .more .frame {
     display: grid;
+  }
+
+  #drawer .span {
+    grid-column: span var(--span);
+  }
+
+  /* The list of tasks: what the task is about in one row, correcting or checking in the other. */
+  #drawer .pad.tasks {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   #drawer .view-label {

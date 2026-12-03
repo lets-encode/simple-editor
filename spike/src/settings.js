@@ -50,8 +50,11 @@ export const DEFAULTS = {
   paneStepPx: 16,
   paneGhostDelayMs: 70,
   paneAccidPx: 30,
-  // The control bar: 'drawer' is the prototype of 2026-11-10 (src/drawer.js), 'classic' the bar before it.
+  // The control bar: 'drawer' is the prototype of 2026-11-10 (src/drawer.js), 'classic' the bar before it,
+  // 'tasks' the drawer with one task profile at a time (a prototype of 2026-12-03).
   barLayout: 'drawer',
+  // The task profile on show under 'tasks'.
+  barTask: 'notes',
   // The drawer's resting size: closed, pad or full.
   barRest: 'pad',
 };

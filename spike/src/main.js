@@ -82,6 +82,11 @@ function statsText(long = false) {
   return long ? `${base}, max ${st.max} ms; median per phase (serialise + load + render) ${st.phases} ms` : `${base} ms`;
 }
 
+/** Why a gesture, key or button does nothing outside Note mode: the mode is not built, or the task edits nothing. */
+function notHere() {
+  return bar.mode ? `${bar.mode} mode is not part of this spike` : `not part of this task (${bar.task})`;
+}
+
 /** `edit` keeps the last reload timing on show; other messages drop it. */
 function hud(text, edit = false) {
   hudText = text;
@@ -694,7 +699,7 @@ const EDIT_TEXT = { pitch: ['↓', '↑'], dur: ['longer', 'shorter'] };
 
 /** One step (or an octave) on the whole selection; `steps` is signed: pitch up and shorter are positive. */
 function editOnce(kind, steps, how) {
-  if (bar.mode !== 'note') return hud(`${how} — ${bar.mode} mode is not part of this spike`);
+  if (bar.mode !== 'note') return hud(`${how} — ${notHere()}`);
   const { targets, skipped } = editTargets(kind);
   if (!targets.length) return hud(`${how} — nothing to change${sel.ids.size ? ' in the selection' : ' (nothing selected)'}`);
   notePending(targets);
@@ -709,7 +714,7 @@ function editOnce(kind, steps, how) {
 let edit = null;
 
 function startEditScrub(axis) {
-  if (bar.mode !== 'note') return hud(`two-finger scrub — ${bar.mode} mode is not part of this spike`);
+  if (bar.mode !== 'note') return hud(`two-finger scrub — ${notHere()}`);
   const kind = axis === 'h' ? 'dur' : 'pitch';
   const { targets, skipped } = editTargets(kind);
   if (!targets.length) return hud(`two-finger scrub — nothing to change${sel.ids.size ? ' in the selection' : ' (nothing selected)'}`);
@@ -753,7 +758,7 @@ const ACCID_KEYS = { sharp: 's', flat: 'f', natural: 'n' };
 
 /** Sets or removes a written accidental on the selection's notes (N8), with the bar's ripple. */
 function accidentalCommand(value, how) {
-  if (bar.mode !== 'note') return hud(`${how} — ${bar.mode} mode is not part of this spike`);
+  if (bar.mode !== 'note') return hud(`${how} — ${notHere()}`);
   const els = [...sel.ids].map((id) => doc.get(id)).filter(Boolean);
   const notes = els.filter((el) => el.localName === 'note');
   const skipped = els.length - notes.length;
@@ -787,7 +792,7 @@ function sideHud(done) {
 }
 
 function startSide(mover) {
-  if (bar.mode !== 'note') return hud(`one-sided slide — ${bar.mode} mode is not part of this spike`);
+  if (bar.mode !== 'note') return hud(`one-sided slide — ${notHere()}`);
   const els = [...sel.ids].map((id) => doc.get(id)).filter(Boolean);
   const notes = els.filter((el) => el.localName === 'note');
   if (!notes.length) return hud(`one-sided slide — no notes${sel.ids.size ? ' in the selection' : ' (nothing selected)'}`);
@@ -818,7 +823,7 @@ function cancelSide() {
 
 /** Cycles the dots on the selection's notes, chords and rests: 0 → 1 → 2 → 0 (N11), all to the same count. */
 function cycleDots(how) {
-  if (bar.mode !== 'note') return hud(`${how} — ${bar.mode} mode is not part of this spike`);
+  if (bar.mode !== 'note') return hud(`${how} — ${notHere()}`);
   const { targets, skipped } = editTargets('dur');
   if (!targets.length) return hud(`${how} — nothing to dot${sel.ids.size ? ' in the selection' : ' (nothing selected)'}`);
   notePending(targets);
@@ -1193,7 +1198,8 @@ async function main() {
   // The drawer is a prototype beside the classic bar; ⚙ switches between them.
   const makeBar = () => {
     bar?.destroy?.();
-    bar = (settings.barLayout === 'drawer' ? createDrawerBar : createBar)(document.getElementById('bar'), barActions);
+    const make = settings.barLayout === 'classic' ? createBar : createDrawerBar;
+    bar = make(document.getElementById('bar'), { ...barActions, tasks: settings.barLayout === 'tasks' });
   };
   makeBar();
   bindSettingsDialog(settingsDialog, settings, loadFixture, (name) => {

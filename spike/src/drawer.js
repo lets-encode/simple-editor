@@ -7,6 +7,12 @@
 // classic bar; rows mean nothing, so slots that are free for every kind of a mode go to the mode's
 // kinds, and the rows above have less to hold.
 // Only the Note pad works: every other button says in the HUD what it stands for.
+//
+// Task profiles (agreed in outline on 2026-12-03, a first guess at how they look): with
+// `actions.tasks` the bar shows one task at a time. A profile names the modes the task may edit
+// with (none for a check), the layer the score brings out, and what the user hands back. The
+// strip's first button names the task and swaps the pad for the list of tasks, as ⋯ swaps it for
+// page, size and settings. A task with one mode draws no mode tabs.
 
 import { noteIcon } from './icons.js';
 
@@ -80,17 +86,20 @@ const MODES = {
       ['slur', 'slur'],
       ['tie', 'tie'],
       ['8va', '8va'],
+      ['hairpin', '< >'],
       ['pedal', 'pedal'],
     ],
     // Left / right and the fast flick do nothing to any kind of line, so the kinds take their slots.
     pad: (kind) => [
-      choose('slur', 'tie', '8va', 'pedal'),
+      choose('slur', 'tie', '8va', 'hairpin'),
       kind === 'pedal' ? nothing(UPDOWN) : PLACE,
       ...(kind === 'tie' ? [nothing(SIDE), nothing(SIDE)] : [START, END]),
       KIND,
       LAST,
     ],
-    more: [slot('gliss', 'Glissando'), slot('- - -', 'Dashed or dotted line')],
+    // Hairpins are edited by their two ends, as a slur is, so they are a kind here (David,
+    // 2026-12-03). The pad has no slot to spare: the pedal gave up its own and sits above.
+    more: [choose('pedal'), slot('gliss', 'Glissando'), slot('- - -', 'Dashed or dotted line')],
   },
   marks: {
     label: 'Marks',
@@ -121,6 +130,27 @@ const MODES = {
   },
 };
 
+// The starting guesses of modes.md T3, as far as the spike can show them. `about` is what the task
+// looks at and `check` whether it only checks; the list of tasks is drawn from the two. `layer`
+// names what the score brings out (style.css, `#app[data-layer]`); the notes have none, being
+// most of the ink already. Not here: directives and signs (their modes are not designed) and the
+// check of system and page beginnings (the spike lays out its own systems).
+const ABOUT = [
+  ['notes', 'Notes'],
+  ['lines', 'Lines'],
+  ['marks', 'Marks'],
+  ['lyrics', 'Lyrics'],
+];
+const PROFILES = [
+  { id: 'notes', about: 'notes', name: 'Notes', title: 'Correct the notes', modes: ['note', 'beam'] },
+  { id: 'lines', about: 'lines', name: 'Lines', title: 'Place the slurs and lines', modes: ['slur'], layer: 'lines' },
+  { id: 'marks', about: 'marks', name: 'Marks', title: 'Articulation and ornaments', modes: ['marks'], layer: 'marks' },
+  { id: 'check-notes', about: 'notes', check: true, name: 'Check notes', title: 'Are the notes right?', modes: [] },
+  { id: 'check-lines', about: 'lines', check: true, name: 'Check lines', title: 'Are the slurs and ties right?', modes: [], layer: 'lines' },
+  { id: 'check-marks', about: 'marks', check: true, name: 'Check marks', title: 'Are the articulations and ornaments right?', modes: [], layer: 'marks' },
+  { id: 'check-lyrics', about: 'lyrics', check: true, name: 'Check lyrics', title: 'Is the text spelled correctly?', modes: [], layer: 'lyrics' },
+];
+
 const RESTS = ['closed', 'pad', 'full'];
 const FLICK_SPEED = 0.5; // px per ms: faster than this, the drawer goes on to the next size that way
 const TAP_PX = 6;
@@ -130,15 +160,20 @@ const TAP_PX = 6;
  * @param {{ page: (d: number) => void, zoom: (d: number) => void, settings: () => void, pages: () => {page: number, count: number}, goto: (page: number) => void,
  *   note: (command: string) => void, pressed: (command: string) => boolean, hud: (text: string) => void,
  *   covers: (px: number, animate: boolean) => void,
- *   prefs: {barRest: string}, savePrefs: () => void }} actions
+ *   prefs: {barRest: string, barTask: string}, savePrefs: () => void, tasks?: boolean }} actions
  */
 export function createDrawerBar(bar, actions) {
   const app = bar.parentElement;
   const portrait = matchMedia('(orientation: portrait)');
   const kinds = Object.fromEntries(Object.entries(MODES).filter(([, m]) => m.kinds).map(([k, m]) => [k, m.kinds[0][0]]));
-  let active = 'note';
+  // With tasks, one profile at a time; without, every mode, as before.
+  let profile = actions.tasks ? (PROFILES.find((p) => p.id === actions.prefs.barTask) ?? PROFILES[0]) : null;
+  const modeKeys = () => (profile ? profile.modes : Object.keys(MODES));
+  /** The mode on show, or null in a task that edits nothing. */
+  let active = modeKeys()[0] ?? null;
   let rest = RESTS.includes(actions.prefs.barRest) ? actions.prefs.barRest : 'pad';
-  let view = false;
+  // What stands in the pad's place: '' (the pad), 'view' (page, size, settings) or 'tasks'.
+  let view = '';
   let sizes = { closed: 0, pad: 0, full: 0 };
   let timer;
   // What the panel shows and what the grid gives the bar; the difference lies over the score.
@@ -174,6 +209,7 @@ export function createDrawerBar(bar, actions) {
       b.setAttribute('aria-disabled', 'true');
     }
     if (s.pressed !== undefined) b.setAttribute('aria-pressed', String(s.pressed));
+    if (s.span) b.style.setProperty('--span', String(s.span));
     b.addEventListener('click', () => {
       if (s.dead) return actions.hud(s.title);
       if (s.run) return s.run();
@@ -189,7 +225,62 @@ export function createDrawerBar(bar, actions) {
 
   // Ruled on 2026-11-10: the view button closes the strip, and Delete is the pad's last slot.
   const deleteSlot = () => slot('⌫', 'Delete', { cls: 'glyph' });
-  const viewSlot = () => slot('⋯', 'Page, size and settings', { cls: 'glyph', pressed: view, run: () => ((view = !view), draw()) });
+  const viewSlot = () => slot('⋯', 'Page, size and settings', { cls: 'glyph', pressed: view === 'view', run: () => ((view = view === 'view' ? '' : 'view'), draw()) });
+
+  const showLayer = () => {
+    if (profile?.layer) app.dataset.layer = profile.layer;
+    else delete app.dataset.layer;
+  };
+  const setProfile = (p) => {
+    profile = p;
+    active = p.modes[0] ?? null;
+    view = '';
+    actions.prefs.barTask = p.id;
+    actions.savePrefs();
+    // A command outside the profile is unavailable, the entry pane included.
+    if (!p.modes.includes('note') && actions.pressed('insert')) actions.note('insert');
+    showLayer();
+    actions.hud(`task: ${p.title}`);
+    draw();
+  };
+  /** The strip's first button under tasks: it names the task and opens the list. It takes the slots the task's tabs leave free. */
+  const taskSlot = (tabs) =>
+    slot(`${profile.name} ▾`, `Task: ${profile.title}. Change the task`, {
+      cls: 'task span',
+      span: 4 - tabs,
+      pressed: view === 'tasks',
+      run: () => ((view = view === 'tasks' ? '' : 'tasks'), draw()),
+    });
+  /** In the pad's place and at its size: what the task is about, and whether it corrects or checks. */
+  const taskList = () => {
+    const find = (about, check) => PROFILES.find((p) => p.about === about && !!p.check === check);
+    const go = (about, check) => {
+      const p = find(about, check) ?? find(about, !check);
+      setProfile(p);
+      if (!!p.check !== check) actions.hud(`task: ${p.title} (nothing edits the ${about} yet, so they can only be checked)`);
+    };
+    const how = (label, check) =>
+      find(profile.about, check)
+        ? slot(label, `${label} the ${profile.about}`, { cls: 'span', span: 2, pressed: !!profile.check === check, run: () => go(profile.about, check) })
+        : { ...none(`${label} the ${profile.about}`), cls: 'span', span: 2, face: () => label, title: `${label} the ${profile.about}: no mode edits them yet` };
+    return [
+      ...ABOUT.map(([about, label]) => button(slot(label, label, { pressed: profile.about === about, run: () => go(about, !!profile.check) }))),
+      button(how('Correct', false)),
+      button(how('Check', true)),
+    ];
+  };
+  /** A task that edits nothing: its question, and what the user hands back. */
+  const checkPad = () => {
+    const title = el('span', 'task-title span');
+    title.style.setProperty('--span', '6');
+    title.textContent = profile.title;
+    return [
+      title,
+      button(slot('⚑ bar', 'Flag the bar of the selection', { cls: 'span', span: 2 })),
+      button(slot('✗ no', 'Verdict: not right', { cls: 'span', span: 2 })),
+      button(slot('✓ yes', 'Verdict: right', { cls: 'span', span: 2 })),
+    ];
+  };
 
   const kindLabel = (mode) => MODES[mode].kinds.find(([k]) => k === kinds[mode])[1];
   const setKind = (k) => {
@@ -228,27 +319,32 @@ export function createDrawerBar(bar, actions) {
   };
 
   const draw = () => {
-    const m = MODES[active];
+    const m = active ? MODES[active] : { more: [] };
+    // A task with one mode has no other mode to change to, so it draws no tabs.
+    const tabs = profile && profile.modes.length < 2 ? [] : modeKeys();
     strip.replaceChildren(
-      ...Object.entries(MODES).map(([k, mode]) =>
-        button(
+      ...(profile ? [button(taskSlot(tabs.length))] : []),
+      ...tabs.map((k) => {
+        const mode = MODES[k];
+        return button(
           slot(mode.label, k === active ? `${mode.label}: open or close the drawer` : mode.label, {
             cls: 'tab',
             pressed: k === active,
             run: () => {
               if (k === active) return settle(rest === 'closed' ? 'pad' : 'closed');
               active = k;
-              view = false;
+              view = '';
               draw();
             },
           }),
-        ),
-      ),
+        );
+      }),
       button(slot('↶', 'Undo')),
       button(slot('↷', 'Redo')),
       button(viewSlot()),
     );
-    pad.classList.toggle('view', view);
+    pad.classList.toggle('view', view === 'view');
+    pad.classList.toggle('tasks', view === 'tasks');
     const resolve = (s) => {
       if (s === LAST) return deleteSlot();
       if (s === KIND) return slot(kindLabel(active), `${kinds[active]}: on / off`, { cls: 'kind' });
@@ -262,7 +358,7 @@ export function createDrawerBar(bar, actions) {
       f.append(...s.frame.map((inner) => button(resolve(inner))));
       return f;
     };
-    pad.replaceChildren(...(view ? viewRow() : m.pad(kinds[active]).map(item)));
+    pad.replaceChildren(...(view === 'view' ? viewRow() : view === 'tasks' ? taskList() : active ? m.pad(kinds[active]).map(item) : checkPad()));
     more.style.setProperty('--more-cols', String(Math.ceil(m.more.flatMap((s) => s.frame ?? s).length / 6)));
     more.replaceChildren(...m.more.map(item));
     refreshPages();
@@ -356,10 +452,16 @@ export function createDrawerBar(bar, actions) {
   const turned = () => setTimeout(() => settle(rest, false), 0);
   portrait.addEventListener('change', turned);
 
+  showLayer();
   draw();
   return {
+    /** The mode on show; null in a task that edits nothing. */
     get mode() {
       return active;
+    },
+    /** The task's title under task profiles, else undefined. */
+    get task() {
+      return profile?.title;
     },
     refreshStatus() {
       refreshPages();
@@ -368,6 +470,7 @@ export function createDrawerBar(bar, actions) {
       clearTimeout(timer);
       portrait.removeEventListener('change', turned);
       app.classList.remove('drawer');
+      delete app.dataset.layer;
       app.style.removeProperty('--bar-flow');
       actions.covers(0, false);
       bar.replaceChildren();
