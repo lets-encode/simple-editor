@@ -55,6 +55,8 @@ export const DEFAULTS = {
   barLayout: 'drawer',
   // The task profile on show under 'tasks'.
   barTask: 'notes',
+  // '' for standalone, where the user chooses the task; a profile's id when a host sets it.
+  barHost: '',
   // The drawer's resting size: closed, pad or full.
   barRest: 'pad',
 };

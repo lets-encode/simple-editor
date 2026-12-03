@@ -12,7 +12,9 @@
 // `actions.tasks` the bar shows one task at a time. A profile names the modes the task may edit
 // with (none for a check), the layer the score brings out, and what the user hands back. The
 // strip's first button names the task and swaps the pad for the list of tasks, as ⋯ swaps it for
-// page, size and settings. A task with one mode draws no mode tabs.
+// page, size and settings. A task with one mode draws no mode tabs. The task's label stands on
+// the drawer's handle. Whether the user or a host chose the task is not the user's concern, so
+// nothing on screen says so.
 
 import { noteIcon } from './icons.js';
 
@@ -130,25 +132,23 @@ const MODES = {
   },
 };
 
-// The starting guesses of modes.md T3, as far as the spike can show them. `about` is what the task
-// looks at and `check` whether it only checks; the list of tasks is drawn from the two. `layer`
-// names what the score brings out (style.css, `#app[data-layer]`); the notes have none, being
-// most of the ink already. Not here: directives and signs (their modes are not designed) and the
-// check of system and page beginnings (the spike lays out its own systems).
-const ABOUT = [
-  ['notes', 'Notes'],
-  ['lines', 'Lines'],
-  ['marks', 'Marks'],
-  ['lyrics', 'Lyrics'],
-];
+// The starting guesses of modes.md T3, as far as the spike can show them. `layer` names what the
+// score brings out (style.css, `#app[data-layer]`); the notes have none, being most of the ink
+// already. A profile with `check` edits nothing and hands back a verdict. Standalone the user
+// chooses among the profiles that correct; a check has no place there, having nobody to hand a
+// verdict to (David, 2026-12-03), so it shows only when a host sets it (⚙, `barHost`).
+// Not here: directives and signs (their modes are not designed) and the check of system and page
+// beginnings (the spike lays out its own systems).
+// Three texts per profile: `name` on the strip's button, `label` on the drawer's handle (short, set
+// in small capitals), `title` wherever the task is spelled out (the HUD, the list, a check's pad).
 const PROFILES = [
-  { id: 'notes', about: 'notes', name: 'Notes', title: 'Correct the notes', modes: ['note', 'beam'] },
-  { id: 'lines', about: 'lines', name: 'Lines', title: 'Place the slurs and lines', modes: ['slur'], layer: 'lines' },
-  { id: 'marks', about: 'marks', name: 'Marks', title: 'Articulation and ornaments', modes: ['marks'], layer: 'marks' },
-  { id: 'check-notes', about: 'notes', check: true, name: 'Check notes', title: 'Are the notes right?', modes: [] },
-  { id: 'check-lines', about: 'lines', check: true, name: 'Check lines', title: 'Are the slurs and ties right?', modes: [], layer: 'lines' },
-  { id: 'check-marks', about: 'marks', check: true, name: 'Check marks', title: 'Are the articulations and ornaments right?', modes: [], layer: 'marks' },
-  { id: 'check-lyrics', about: 'lyrics', check: true, name: 'Check lyrics', title: 'Is the text spelled correctly?', modes: [], layer: 'lyrics' },
+  { id: 'notes', name: 'Notes', label: 'Correct notes', title: 'Correct the notes', modes: ['note', 'beam'] },
+  { id: 'lines', name: 'Lines', label: 'Correct slurs and lines', title: 'Place the slurs and lines', modes: ['slur'], layer: 'lines' },
+  { id: 'marks', name: 'Marks', label: 'Correct ornaments', title: 'Articulation and ornaments', modes: ['marks'], layer: 'marks' },
+  { id: 'check-notes', check: true, name: 'Check notes', label: 'Check notes', title: 'Are the notes right?', modes: [] },
+  { id: 'check-lines', check: true, name: 'Check lines', label: 'Check slurs and ties', title: 'Are the slurs and ties right?', modes: [], layer: 'lines' },
+  { id: 'check-marks', check: true, name: 'Check marks', label: 'Check ornaments', title: 'Are the articulations and ornaments right?', modes: [], layer: 'marks' },
+  { id: 'check-lyrics', check: true, name: 'Check lyrics', label: 'Check lyrics', title: 'Is the text spelled correctly?', modes: [], layer: 'lyrics' },
 ];
 
 const RESTS = ['closed', 'pad', 'full'];
@@ -160,14 +160,16 @@ const TAP_PX = 6;
  * @param {{ page: (d: number) => void, zoom: (d: number) => void, settings: () => void, pages: () => {page: number, count: number}, goto: (page: number) => void,
  *   note: (command: string) => void, pressed: (command: string) => boolean, hud: (text: string) => void,
  *   covers: (px: number, animate: boolean) => void,
- *   prefs: {barRest: string, barTask: string}, savePrefs: () => void, tasks?: boolean }} actions
+ *   prefs: {barRest: string, barTask: string, barHost: string}, savePrefs: () => void, tasks?: boolean }} actions
  */
 export function createDrawerBar(bar, actions) {
   const app = bar.parentElement;
   const portrait = matchMedia('(orientation: portrait)');
   const kinds = Object.fromEntries(Object.entries(MODES).filter(([, m]) => m.kinds).map(([k, m]) => [k, m.kinds[0][0]]));
   // With tasks, one profile at a time; without, every mode, as before.
-  let profile = actions.tasks ? (PROFILES.find((p) => p.id === actions.prefs.barTask) ?? PROFILES[0]) : null;
+  // A host sets the task and it stays; standalone the user chooses among the tasks that correct.
+  const hosted = actions.tasks ? PROFILES.find((p) => p.id === actions.prefs.barHost) : undefined;
+  let profile = actions.tasks ? (hosted ?? PROFILES.find((p) => p.id === actions.prefs.barTask && !p.check) ?? PROFILES[0]) : null;
   const modeKeys = () => (profile ? profile.modes : Object.keys(MODES));
   /** The mode on show, or null in a task that edits nothing. */
   let active = modeKeys()[0] ?? null;
@@ -193,7 +195,9 @@ export function createDrawerBar(bar, actions) {
   const handle = el('div');
   handle.id = 'drawer-handle';
   handle.title = 'Drag, or tap for the next size';
-  handle.append(el('span', 'grip'));
+  // Like the sheet's handle, the drawer's carries a label: the task's, on show at every size.
+  const taskLabel = el('span', 'label');
+  handle.append(el('span', 'grip'), taskLabel);
   panel.append(more, pad, strip, handle);
   app.classList.add('drawer');
   bar.replaceChildren(panel);
@@ -240,35 +244,28 @@ export function createDrawerBar(bar, actions) {
     // A command outside the profile is unavailable, the entry pane included.
     if (!p.modes.includes('note') && actions.pressed('insert')) actions.note('insert');
     showLayer();
-    actions.hud(`task: ${p.title}`);
+    actions.hud(`Task: ${p.title}`);
     draw();
   };
-  /** The strip's first button under tasks: it names the task and opens the list. It takes the slots the task's tabs leave free. */
+  /** The strip's first button under tasks: it names the task and, standalone, opens the list. It takes the slots the task's tabs leave free. */
   const taskSlot = (tabs) =>
-    slot(`${profile.name} ▾`, `Task: ${profile.title}. Change the task`, {
-      cls: 'task span',
-      span: 4 - tabs,
-      pressed: view === 'tasks',
-      run: () => ((view = view === 'tasks' ? '' : 'tasks'), draw()),
+    hosted
+      ? slot(profile.name, `Task: ${profile.title}`, { cls: 'task span', span: 4 - tabs, run: () => actions.hud(`Task: ${profile.title}`) })
+      : slot(`${profile.name} ▾`, `Task: ${profile.title}. Change the task`, {
+          cls: 'task span',
+          span: 4 - tabs,
+          pressed: view === 'tasks',
+          run: () => ((view = view === 'tasks' ? '' : 'tasks'), draw()),
+        });
+  /** In the pad's place and at its size: the tasks to choose from, each with what it tells the user. */
+  const taskList = () =>
+    PROFILES.filter((p) => !p.check).map((p) => {
+      const name = el('strong');
+      name.textContent = p.name;
+      const title = el('small');
+      title.textContent = p.title;
+      return button({ face: () => [name, title], title: p.title, cls: 'task-choice', pressed: p === profile, run: () => setProfile(p) });
     });
-  /** In the pad's place and at its size: what the task is about, and whether it corrects or checks. */
-  const taskList = () => {
-    const find = (about, check) => PROFILES.find((p) => p.about === about && !!p.check === check);
-    const go = (about, check) => {
-      const p = find(about, check) ?? find(about, !check);
-      setProfile(p);
-      if (!!p.check !== check) actions.hud(`task: ${p.title} (nothing edits the ${about} yet, so they can only be checked)`);
-    };
-    const how = (label, check) =>
-      find(profile.about, check)
-        ? slot(label, `${label} the ${profile.about}`, { cls: 'span', span: 2, pressed: !!profile.check === check, run: () => go(profile.about, check) })
-        : { ...none(`${label} the ${profile.about}`), cls: 'span', span: 2, face: () => label, title: `${label} the ${profile.about}: no mode edits them yet` };
-    return [
-      ...ABOUT.map(([about, label]) => button(slot(label, label, { pressed: profile.about === about, run: () => go(about, !!profile.check) }))),
-      button(how('Correct', false)),
-      button(how('Check', true)),
-    ];
-  };
   /** A task that edits nothing: its question, and what the user hands back. */
   const checkPad = () => {
     const title = el('span', 'task-title span');
@@ -320,6 +317,7 @@ export function createDrawerBar(bar, actions) {
 
   const draw = () => {
     const m = active ? MODES[active] : { more: [] };
+    taskLabel.textContent = profile?.label ?? '';
     // A task with one mode has no other mode to change to, so it draws no tabs.
     const tabs = profile && profile.modes.length < 2 ? [] : modeKeys();
     strip.replaceChildren(

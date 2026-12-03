@@ -1203,7 +1203,7 @@ async function main() {
   };
   makeBar();
   bindSettingsDialog(settingsDialog, settings, loadFixture, (name) => {
-    if (name === 'barLayout') makeBar();
+    if (name === 'barLayout' || name === 'barHost') makeBar();
     if (name === 'paneSide') setPaneSide();
     if (name === 'paneStepPx') pane.draw();
   });

@@ -874,6 +874,32 @@ dialog .stats button {
   line-height: 1.15;
 }
 
+/* The list of tasks: each button gives the task's name and what it tells the user. Sideways
+   there is room for the name only. */
+#drawer button.task-choice small {
+  display: none;
+}
+
+/* The task's label on the drawer's handle, as "Source" stands on the sheet's. Sideways the handle
+   is upright, and so is the label. It stops short of the grip; a longer one is cut off. */
+#drawer-handle .label {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  translate: -50% 0;
+  max-height: calc(50% - 30px);
+  writing-mode: vertical-rl;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  pointer-events: none;
+}
+
 #drawer .task-title {
   align-self: center;
   min-height: 48px;
@@ -973,9 +999,32 @@ dialog .stats button {
     grid-column: span var(--span);
   }
 
-  /* The list of tasks: what the task is about in one row, correcting or checking in the other. */
+  /* The list of tasks, as high as the pad's two rows so that opening it never moves the stage. */
   #drawer .pad.tasks {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #drawer button.task-choice {
+    min-height: 100px;
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    font-size: 14px;
+  }
+
+  #drawer button.task-choice small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  #drawer-handle .label {
+    top: 50%;
+    left: 12px;
+    translate: 0 -50%;
+    max-height: none;
+    max-width: calc(50% - 30px);
+    writing-mode: horizontal-tb;
   }
 
   #drawer .view-label {
