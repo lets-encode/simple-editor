@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edit-API probe</title>
+    <style>
+      :root { color-scheme: light dark; font: 15px/1.4 system-ui, sans-serif; }
+      body { margin: 0; padding: 12px; }
+      h1 { font-size: 17px; margin: 0 0 8px; }
+      p { margin: 6px 0; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+      select, button, input[type='number'] { font: inherit; padding: 8px 10px; min-height: 44px; }
+      input[type='number'] { width: 4.5em; }
+      input[type='range'] { flex: 1; min-width: 200px; min-height: 44px; }
+      /* About the height the spike's stage has on a phone, so a page holds as much music. */
+      #stage { height: 80vh; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: #fff; overflow: hidden; }
+      #stage svg { display: block; }
+      #stage .target { fill: #c2410c; color: #c2410c; }
+      pre { font: 12px/1.35 ui-monospace, monospace; white-space: pre; overflow-x: auto; padding: 8px; margin: 8px 0;
+        border: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+      #status { font-weight: 600; }
+      small { opacity: 0.75; }
+    </style>
+  </head>
+  <body>
+    <h1>Edit-API probe</h1>
+    <p><small>Times Verovio's edit API in a worker on this device. Nothing is saved or sent anywhere.</small></p>
+
+    <div class="row">
+      <select id="fixture" aria-label="Score"></select>
+      <label>runs <input id="runs" type="number" min="3" max="60" value="20" /></label>
+      <button id="run">Run</button>
+      <button id="copy" disabled>Copy results</button>
+    </div>
+    <p id="status">Loading Verovio…</p>
+
+    <div id="stage"></div>
+
+    <div class="row">
+      <label for="feel">Feel: drag to step the marked note's pitch</label>
+      <input id="feel" type="range" min="-12" max="12" value="0" disabled />
+      <select id="feelMode" aria-label="How each step is applied">
+        <option value="commit">commit each step</option>
+        <option value="open">uncommitted (may crash)</option>
+      </select>
+      <span id="feelMs"></span>
+    </div>
+
+    <pre id="out">No results yet.</pre>
+
+    <script type="module" src="./probe.js"></script>
+  </body>
+</html>
