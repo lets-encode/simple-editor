@@ -1,0 +1,44 @@
+name: Check
+
+# Type-check, lint, unit tests, and the end-to-end tests of the assembled site.
+# Runs for pull requests and for branches other than main; the Pages workflow calls it for main,
+# so that nothing is published that did not pass.
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The whole history: the prototype names its build by the last commit that changed it.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            spike/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: spike
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

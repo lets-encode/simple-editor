@@ -1074,8 +1074,10 @@ document.getElementById('update').addEventListener('click', async () => {
   }
   saveNow();
   try {
-    for (const r of (await navigator.serviceWorker?.getRegistrations()) ?? []) await r.unregister();
-    for (const k of await caches.keys()) await caches.delete(k);
+    // Only the spike's own worker and caches: the editor is served from the same origin.
+    const own = await navigator.serviceWorker?.getRegistration();
+    if (own?.scope === new URL('./', location.href).href) await own.unregister();
+    for (const k of await caches.keys()) if (k.startsWith(__CACHE_PREFIX__)) await caches.delete(k);
   } catch {
     // Reload anyway; whatever could not be cleared is replaced at the next update.
   }

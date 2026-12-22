@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fbfaf7" />
+    <title>simple editor</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --fg: #1b1a17;
+        --bg: #fbfaf7;
+        --quiet: #5c5a55;
+        --edge: #c9c3b6;
+        --accent: #d9481f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
+        font: 16px/1.55 system-ui, sans-serif;
+        color: var(--fg);
+        background: var(--bg);
+      }
+      main {
+        width: 100%;
+        max-width: 26rem;
+        text-align: center;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      .motto {
+        margin: 0.25rem 0 2rem;
+        font-style: italic;
+        color: var(--quiet);
+      }
+      .spike {
+        display: block;
+        margin: 1.5rem 0 2rem;
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--edge);
+        border-radius: 10px;
+        color: inherit;
+        text-decoration: none;
+      }
+      .spike strong {
+        display: block;
+        color: var(--accent);
+      }
+      .spike span {
+        font-size: 0.9rem;
+        color: var(--quiet);
+      }
+      #build {
+        font-size: 0.8rem;
+        color: var(--quiet);
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="./simple-editor.svg" alt="simple editor" width="384" height="63" />
+      <p class="motto">a simple editor that hides the MEI</p>
+      <p>The editor is being built, and there is nothing to try here yet.</p>
+      <a class="spike" href="./spike/">
+        <strong>Open the gesture prototype</strong>
+        <span>the throwaway spike the editor's design was tried on</span>
+      </a>
+      <p id="build"></p>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

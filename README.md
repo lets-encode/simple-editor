@@ -26,11 +26,17 @@ shortcuts, but it has been tried and tuned on phones only.
 The prototype lives in [`spike/`](spike/). It is built with [Vite](https://vite.dev/), vanilla
 JavaScript and [Verovio](https://www.verovio.org/) 6.3.
 
+The editor itself is being built at the repository's root, in [`src/`](src/). Nothing of it can be
+tried yet.
+
 ## Try it
 
-The prototype is published at <https://lets-encode.github.io/simple-editor/>. Open it on a phone. Once loaded online, it can be added to the home screen and then runs **offline**: a service
+The prototype is published at <https://lets-encode.github.io/simple-editor/spike/>. Open it on a phone. Once loaded online, it can be added to the home screen and then runs **offline**: a service
 worker keeps the whole app and its example scores. Your edits are kept in the browser, per score,
 and the cog menu (⚙) can revert a score to its original.
+
+Until December 2026 the prototype was published one level up, at the address where the editor
+will be. If you added it to your home screen from there, add it again from the address above.
 
 To run it locally:
 
@@ -85,6 +91,24 @@ Proofs of concept, each tried on real phones:
 
 Not yet built: entering rests and chords, ties, beams, slurs and other kinds of element, and
 checks on bar lengths. Corrections come first; the full design is still being worked out.
+
+## Working on the editor
+
+The editor is written in TypeScript, without a UI framework, and built with Vite. From the
+repository's root:
+
+```
+npm install
+npm run dev          the editor's page, for now a placeholder
+npm run check        type-check, lint, unit tests, and the end-to-end tests
+```
+
+`npm run check` also builds the site as it is published, the editor at the root and the prototype
+under `spike/`, so it needs the prototype's packages too (`npm install` in `spike/`) and
+Playwright's browsers (`npx playwright install`).
+
+The code is cut into modules, the folders under `src/`. Which module may import which is a lint
+rule: the table is in [`tools/eslint/boundaries.js`](tools/eslint/boundaries.js).
 
 ## Example scores
 

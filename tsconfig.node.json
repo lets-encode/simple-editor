@@ -1,0 +1,11 @@
+{
+  // What runs under Node: unit tests, end-to-end tests, tools and configuration files.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "allowJs": true,
+    "checkJs": false
+  },
+  "include": ["src/**/*.test.ts", "src/env.d.ts", "e2e", "tools", "*.config.ts"],
+  "exclude": []
+}

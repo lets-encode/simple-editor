@@ -1,0 +1,37 @@
+{
+  "name": "simple-editor",
+  "private": true,
+  "version": "0.0.0",
+  "description": "A graphical, touch-first MEI editor for phones and tablets, for Let's Encode and standalone",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:spike": "npm --prefix spike run build",
+    "build:site": "npm run build && npm run build:spike && node tools/assemble-site.mjs",
+    "serve:site": "node tools/serve-site.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "e2e": "npm run build:site && playwright test",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run e2e"
+  },
+  "dependencies": {
+    "verovio": "6.4.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.0",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

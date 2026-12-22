@@ -1,4 +1,7 @@
-name: Deploy spike to GitHub Pages
+name: Deploy to GitHub Pages
+
+# Publishes one site: the editor at the root, the gesture prototype under spike/, and the
+# page-extract probe under probes/page-extract/.
 
 on:
   push:
@@ -15,24 +18,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
   deploy:
+    needs: check
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The whole history: the prototype names its build by the last commit that changed it.
+          # With a shallow clone it would name every build anew, and every phone that has the
+          # prototype installed would download all of it again after each commit.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: spike/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            spike/package-lock.json
+      - run: npm ci
       - run: npm ci
         working-directory: spike
-      - run: npm run build
-        working-directory: spike
+      - run: npm run build:site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: spike/dist
+          path: dist-site
       - id: deployment
         uses: actions/deploy-pages@v4

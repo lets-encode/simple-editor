@@ -2,6 +2,18 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "editor",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 5180
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/serve-site.mjs"],
+      "port": 4180
+    },
+    {
       "name": "spike",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "spike", "run", "dev"],
@@ -12,6 +24,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["probes/edit-api/serve.mjs"],
       "port": 5174
+    },
+    {
+      "name": "page-extract",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["probes/page-extract/serve.mjs"],
+      "port": 5176
     }
   ]
 }
