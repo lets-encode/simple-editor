@@ -19,7 +19,7 @@ async function broken(file: string, code: string): Promise<string[]> {
 
 describe('which module may import which', () => {
   it('lets a module import what the table lists for it', async () => {
-    expect(await broken('src/commands/pitch.ts', "import type { Engine } from '../engine/types';\nexport type E = Engine;")).toEqual([]);
+    expect(await broken('src/render/page.ts', "import type { Engine } from '../engine/types';\nexport type E = Engine;")).toEqual([]);
     expect(await broken('src/shell/bar.ts', "import type { Profile } from '../profile/types';\nexport type P = Profile;")).toEqual([]);
   });
 
@@ -30,7 +30,7 @@ describe('which module may import which', () => {
   it('refuses an import against the table', async () => {
     // The shell never calls a command: a button is an input to the binding table.
     expect(await broken('src/shell/bar.ts', "import { step } from '../commands/pitch';\nstep();")).toEqual(['boundaries/module-boundaries']);
-    // The interaction layer reaches the engine only through the commands.
+    // The interaction layer reaches the engine only through what is on show.
     expect(await broken('src/interaction/undo.ts', "import type { Engine } from '../engine/types';\nexport type E = Engine;")).toEqual([
       'boundaries/module-boundaries',
     ]);
@@ -38,6 +38,25 @@ describe('which module may import which', () => {
     expect(await broken('src/input/table.ts', "import type { ModeId } from '../profile/types';\nexport type M = ModeId;")).toEqual([
       'boundaries/module-boundaries',
     ]);
+  });
+
+  it('lets every module that may import the document read it, and only the commands change it', async () => {
+    const read = "import type { MeiDocument } from '../document/read';\nexport type D = MeiDocument;";
+    const change = "import type { Transaction } from '../document/change';\nexport type T = Transaction;";
+    expect(await broken('src/render/page.ts', read)).toEqual([]);
+    expect(await broken('src/commands/pitch.ts', read)).toEqual([]);
+    expect(await broken('src/commands/pitch.ts', change)).toEqual([]);
+    expect(await broken('src/render/page.ts', change)).toEqual(['boundaries/module-boundaries']);
+    expect(await broken('src/interaction/scrub.ts', change)).toEqual(['boundaries/module-boundaries']);
+    expect(await broken('src/input/table.ts', read)).toEqual(['boundaries/module-boundaries']);
+    expect(await broken('src/mount.ts', change.replace('../', './'))).toEqual([]);
+  });
+
+  it("lets nobody past the document's two entrances", async () => {
+    const inner = "import { load } from '../document/load';\nload();";
+    expect(await broken('src/commands/pitch.ts', inner)).toEqual(['boundaries/module-boundaries']);
+    expect(await broken('src/mount.ts', inner.replace('../', './'))).toEqual(['boundaries/module-boundaries']);
+    expect(await broken('src/document/read.ts', "export { load } from './load';")).toEqual([]);
   });
 
   it('sees re-exports and dynamic imports too', async () => {
@@ -84,14 +103,14 @@ describe('where Verovio may be loaded', () => {
     expect(await broken('src/main.ts', "export const load = () => import('verovio/wasm');")).toEqual(['boundaries/verovio-in-worker']);
   });
 
-  it("lets the engine and the commands name its types, and nobody else", async () => {
-    const code = "import type { EditorAction } from 'verovio';\nexport type A = EditorAction;";
+  it('lets only the engine name its types', async () => {
+    const code = "import type { VerovioOptions } from 'verovio';\nexport type O = VerovioOptions;";
+    expect(await broken('src/engine/worker.ts', code)).toEqual([]);
     expect(await broken('src/engine/types.ts', code)).toEqual([]);
-    expect(await broken('src/commands/pitch.ts', code)).toEqual([]);
-    expect(await broken('src/shell/bar.ts', code)).toEqual(['boundaries/verovio-in-worker']);
+    expect(await broken('src/render/page.ts', code)).toEqual(['boundaries/verovio-in-worker']);
   });
 
-  it("lets the engine's tests run it under Node", async () => {
-    expect(await broken('src/engine/pinned.test.ts', "import createVerovioModule from 'verovio/wasm';\ncreateVerovioModule();")).toEqual([]);
+  it('lets a test load it', async () => {
+    expect(await broken('src/render/extract.test.ts', "import createVerovioModule from 'verovio/wasm';\ncreateVerovioModule();")).toEqual([]);
   });
 });

@@ -1,9 +1,6 @@
-// The pinned Verovio build, run under Node. The editor's operations are written against one
-// exact version of Verovio, whose edit API is labelled experimental and is still moving. This
-// test says which version that is and that it runs here; the tests of each operation follow it.
-//
-// To move to a newer Verovio: change the version in package.json, change it here, and run the
-// tests. A step that silently changed its behaviour then fails a test, not a user's task.
+// The pinned Verovio build, run under Node: which version it is, and the behaviour that drawing
+// page extracts rests on. To move to a newer Verovio, change the version in package.json and here,
+// and run the tests.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -12,48 +9,51 @@ import createVerovioModule from 'verovio/wasm';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const PINNED = '6.4.1';
-const fixture = (path: string) => readFileSync(fileURLToPath(new URL(`../../fixtures/${path}`, import.meta.url)), 'utf8');
 
-let tk: VerovioToolkit;
+let toolkit: VerovioToolkit;
 
 beforeAll(async () => {
-  const module = await createVerovioModule();
-  // Silences Verovio's warnings about the fixture. The package exports enableLog() for this, but
-  // its types leave it out; this is what it does. 0 is LOG_OFF.
-  module.cwrap('enableLog', null, ['number'])(0);
-  tk = new VerovioToolkit(module);
+  toolkit = new VerovioToolkit(await createVerovioModule());
 });
 
-// Verovio's types promise booleans from loadData() and edit(); at run time they are 1 and 0.
-// So these are tested as truthy, and the engine turns them into booleans.
+const measure = (id: string, extra = '') =>
+  `<measure xml:id="${id}"><staff n="1"><layer n="1"><note xml:id="${id}-note" dur="1" oct="4" pname="c"/></layer></staff>${extra}</measure>`;
+
+const movement = (music: string) =>
+  `<mdiv><score><scoreDef><staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"/></staffGrp></scoreDef>
+  <section>${music}</section></score></mdiv>`;
+
+function load(...movements: string[]) {
+  toolkit.setOptions({ scale: 45, pageWidth: 800, pageHeight: 1400, breaks: 'encoded', mdivAll: true, header: 'none', footer: 'none' });
+  const music = movements.map(movement).join('');
+  return toolkit.loadData(`<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1"><meiHead/><music><body>${music}</body></music></mei>`);
+}
+
+/** The ids of the measures drawn on a page, by system. */
+function systemsOn(page: number): string[][] {
+  const systems = toolkit.renderToSVG(page).split('class="system"').slice(1);
+  return systems.map((system) => [...system.matchAll(/id="([^"]+)" class="measure"/g)].map((match) => match[1] ?? ''));
+}
+
 describe('the pinned Verovio build', () => {
   it('is the version package.json names, exactly', () => {
-    const declared = (JSON.parse(readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8')) as {
-      dependencies: Record<string, string>;
-    }).dependencies['verovio'];
+    const packageJson = readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8');
+    const declared = (JSON.parse(packageJson) as { dependencies: Record<string, string> }).dependencies['verovio'];
     expect(declared).toBe(PINNED);
-    expect(tk.getVersion()).toMatch(new RegExp(`^${PINNED.replaceAll('.', '\\.')}(-|$)`));
+    expect(toolkit.getVersion()).toMatch(new RegExp(`^${PINNED.replaceAll('.', '\\.')}(-|$)`));
   });
 
-  it('loads and draws a score', () => {
-    tk.setOptions({ scale: 45, pageWidth: 776, pageHeight: 1443, breaks: 'auto', header: 'none', footer: 'none' });
-    expect(tk.loadData(fixture('sample/5.1/Chopin_Mazurka_Op6_No1.mei'))).toBeTruthy();
-    expect(tk.getPageCount()).toBeGreaterThan(1);
-    expect(tk.renderToSVG(1)).toContain('class="note"');
+  it('draws an extract: the page between its neighbours, with what reaches in from them', () => {
+    const slur = '<slur xml:id="slur" startid="#before-note" endid="#b-note"/>';
+    // Verovio's types promise a boolean here; at run time it is 1 or 0.
+    expect(load(`${measure('before', slur)}<pb/>${measure('a')}<sb/>${measure('b')}<pb/>${measure('after')}`)).toBeTruthy();
+    expect(toolkit.getPageCount()).toBe(3);
+    expect(systemsOn(2)).toEqual([['a'], ['b']]);
+    expect(toolkit.renderToSVG(2)).toContain('slur');
   });
 
-  it('has the edit API: a committed pitch step, undone, leaves the note as it was', () => {
-    const id = /<g [^>]*id="([^"]+)"[^>]*class="note"/.exec(tk.renderToSVG(1))?.[1];
-    expect(id).toBeDefined();
-    const pitch = () => tk.getElementAttr(id as string) as { pname?: string; oct?: string };
-    const before = pitch();
-
-    expect(tk.edit({ action: 'keyDown', param: { elementId: id as string, key: 38 } })).toBeTruthy(); // 38: arrow up
-    expect(tk.edit({ action: 'commit' })).toBeTruthy();
-    expect(pitch().pname).not.toBe(before.pname);
-    expect(tk.editStatus()).toMatchObject({ canUndo: true });
-
-    expect(tk.edit({ action: 'undo' })).toBeTruthy();
-    expect(pitch()).toMatchObject({ pname: before.pname, oct: before.oct });
+  it('draws every movement', () => {
+    load(`${measure('a')}<sb/>${measure('b')}`, measure('c'));
+    expect(systemsOn(1)).toEqual([['a'], ['b'], ['c']]);
   });
 });
