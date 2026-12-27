@@ -5,7 +5,7 @@ import { horizontal, vertical, expansion, departure, enterLane, enterSystem } fr
 import { attachGestures } from './gestures.js';
 import { createBar } from './bar.js';
 import { createDrawerBar } from './drawer.js';
-import { FIXTURES, loadSettings, saveSettings, bindSettingsDialog, loadEdits, saveEdits, discardEdits } from './settings.js';
+import { FIXTURES, loadSettings, saveSettings, bindSettingsDialog, loadEdits, saveEdits, discardEdits, discardAllEdits } from './settings.js';
 import { MeiDoc } from './mei.js';
 import { setDurationSteps, durationCarrier, snapshot, restore } from './edit.js';
 import { Ghosts, harvestGlyphs, baseOf, staffLines } from './ghost.js';
@@ -1076,7 +1076,7 @@ document.getElementById('update').addEventListener('click', async () => {
     alert('No connection: updating now would leave the app unable to start. Try again online.');
     return;
   }
-  saveNow();
+  if (saveTimer) saveNow();
   try {
     // Only the spike's own worker and caches: the editor is served from the same origin.
     const own = await navigator.serviceWorker?.getRegistration();
@@ -1113,14 +1113,19 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && saveTimer) saveNow();
 });
 
-document.getElementById('edits-revert').addEventListener('click', () => {
-  if (!confirm('Discard all edits to this score and start again from the original?')) return;
+/** Asks, then forgets the edits with `discard` and shows the original of the score on screen. */
+function revert(question, discard) {
+  if (!confirm(question)) return;
   clearTimeout(saveTimer);
   saveTimer = null;
-  discardEdits(fixtureKey);
+  discard();
   editsOk = true;
   loadFixture(fixtureKey, true);
-});
+}
+document.getElementById('edits-revert').addEventListener('click', () =>
+  revert('Discard all edits to this score and start again from the original?', () => discardEdits(fixtureKey)));
+document.getElementById('edits-revert-all').addEventListener('click', () =>
+  revert('Discard the edits to every score and start again from the originals?', discardAllEdits));
 
 document.getElementById('record-traces').addEventListener('click', () => {
   settingsDialog.close();

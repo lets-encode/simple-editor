@@ -108,6 +108,15 @@ export function discardEdits(key) {
   }
 }
 
+export function discardAllEdits() {
+  try {
+    // By prefix, not by FIXTURES: this also clears copies of scores no longer offered.
+    for (const key of Object.keys(localStorage)) if (key.startsWith(EDITS)) localStorage.removeItem(key);
+  } catch {
+    // nothing kept
+  }
+}
+
 /** Binds the settings dialog to `s`; calls `onFixture` when the score choice changes, `onChange` for anything else. */
 export function bindSettingsDialog(dialog, s, onFixture, onChange = () => {}) {
   const form = dialog.querySelector('form');
