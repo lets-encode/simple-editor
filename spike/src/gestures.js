@@ -176,10 +176,24 @@ export function attachGestures(el, getSettings, h) {
     updateScrub();
   };
 
+  // Without this a finger's events go to the note it touched, and end when a redraw removes that note:
+  // its lift would never arrive, and the next touch would count as one finger too many.
+  const capture = (e) => {
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic events (tests) carry pointer ids the browser does not know.
+    }
+  };
+
+  // A finger elsewhere (the entry pane) is tracked for two-finger gestures only.
+  const claimed = (e) => !h.claims || h.claims(e);
+
   el.addEventListener('pointerdown', (e) => {
     down.add(e.pointerId);
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (down.size > 1) {
+      if (claimed(e)) capture(e);
       clear();
       if (two && !two.dead) {
         cancelTwo('a third finger');
@@ -189,13 +203,8 @@ export function attachGestures(el, getSettings, h) {
       return;
     }
     if (blocked || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    // A first finger elsewhere (the entry pane) is tracked for two-finger gestures only.
-    if (h.claims && !h.claims(e)) return;
-    try {
-      el.setPointerCapture(e.pointerId);
-    } catch {
-      // Synthetic events (tests) carry pointer ids the browser does not know.
-    }
+    if (!claimed(e)) return;
+    capture(e);
     const s = getSettings();
     const x = e.clientX;
     const y = e.clientY;
