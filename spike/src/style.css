@@ -272,6 +272,15 @@ dialog label {
   margin-bottom: 12px;
 }
 
+dialog details {
+  margin-bottom: 12px;
+}
+
+dialog summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
+
 dialog label.check {
   display: flex;
   align-items: center;

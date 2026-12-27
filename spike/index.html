@@ -72,7 +72,7 @@
         <a id="about" href="./about.html" target="_blank" rel="noopener">About this prototype</a>
         <small id="build"></small>
         <button type="button" id="update">Update</button>
-        <h2>Gesture settings</h2>
+        <h2>Settings</h2>
         <label>
           Score
           <select name="fixture"></select>
@@ -99,90 +99,6 @@
           </select>
         </label>
         <label>
-          Flick window (lift sooner for one step) <output></output> ms
-          <input type="range" name="swipeWindowMs" min="100" max="500" step="10" />
-        </label>
-        <label>
-          Hold still this long to arm a drag box <output></output> ms
-          <input type="range" name="holdMs" min="150" max="800" step="25" />
-        </label>
-        <label>
-          Scrub direction (horizontal or vertical) judged over the first <output></output> px
-          <input type="range" name="axisPx" min="8" max="60" step="2" />
-        </label>
-        <label>
-          Scrub step <output></output> px of travel
-          <input type="range" name="scrubStepPx" min="8" max="80" step="2" />
-        </label>
-        <label>
-          Scrub steps back only <output></output> px past a step (hysteresis)
-          <input type="range" name="scrubBackPx" min="0" max="20" step="1" />
-        </label>
-        <label>
-          Scrub turns onto the other axis after <output></output> px across
-          <input type="range" name="turnPx" min="10" max="120" step="5" />
-        </label>
-        <label>
-          Minimum swipe length <output></output> px
-          <input type="range" name="swipeMinPx" min="15" max="120" step="5" />
-        </label>
-        <label>
-          Movement ignored as a tap <output></output> px
-          <input type="range" name="slopPx" min="2" max="30" step="1" />
-        </label>
-        <label>
-          Tap reach around a notehead <output></output> px
-          <input type="range" name="tapReachPx" min="0" max="40" step="2" />
-        </label>
-        <label>
-          Two-finger scrub step <output></output> px of travel
-          <input type="range" name="twoStepPx" min="8" max="80" step="2" />
-        </label>
-        <label>
-          Two-finger flick up/down jumps an octave when at least <output></output> px long
-          <input type="range" name="octaveMinPx" min="40" max="300" step="10" />
-        </label>
-        <label>
-          … and at least <output></output> px/ms fast
-          <input type="range" name="octaveSpeed" min="0.3" max="4" step="0.1" />
-        </label>
-        <label>
-          One-sided slide (accidentals): one finger slides <output></output> px sideways (0 is off)…
-          <input type="range" name="sideMovePx" min="0" max="60" step="2" />
-        </label>
-        <label>
-          …while the other stays within <output></output> px
-          <input type="range" name="sideStillPx" min="2" max="30" step="1" />
-        </label>
-        <label>
-          …and ♭ / ♯ / ♮ after <output></output> px of slide
-          <input type="range" name="sideAccidPx" min="10" max="80" step="2" />
-        </label>
-        <label>
-          Dots: two fingers still for <output></output> ms, then one lifts…
-          <input type="range" name="dotHoldMs" min="0" max="600" step="25" />
-        </label>
-        <label>
-          …and taps again within <output></output> ms (0 is off)
-          <input type="range" name="dotTapMs" min="0" max="1500" step="50" />
-        </label>
-        <label>
-          …each finger moving at most <output></output> px
-          <input type="range" name="dotStillPx" min="4" max="60" step="2" />
-        </label>
-        <label class="check">
-          <input type="checkbox" name="twoModeLock" />
-          Two-finger mode lock (scrubs keep their axis; lift both fingers between edits)
-        </label>
-        <label>
-          Two-finger session: both fingers still <output></output> ms closes a segment (0 is off)
-          <input type="range" name="twoRestMs" min="0" max="800" step="25" />
-        </label>
-        <label>
-          Facsimile strip: <output></output> % of the score area
-          <input type="range" name="stripPct" min="15" max="70" step="5" />
-        </label>
-        <label>
           Facsimile fits
           <select name="facFit">
             <option value="screen">the measures on screen (never larger than the score)</option>
@@ -197,18 +113,6 @@
           </select>
         </label>
         <label>
-          Entry pane: <output></output> px per staff position (line or space)
-          <input type="range" name="paneStepPx" min="10" max="30" step="1" />
-        </label>
-        <label>
-          Entry pane: show the ghost after <output></output> ms (a second finger sooner makes it two-finger)
-          <input type="range" name="paneGhostDelayMs" min="0" max="200" step="10" />
-        </label>
-        <label>
-          Entry pane: slide sideways <output></output> px for ♯ (right) or ♭ (left); 0 is off
-          <input type="range" name="paneAccidPx" min="0" max="80" step="2" />
-        </label>
-        <label>
           Showing edits
           <select name="renderMode">
             <option value="auto">Auto: ghost notes while reloads are slow</option>
@@ -217,20 +121,120 @@
           </select>
         </label>
         <label>
-          Auto uses ghost notes when reloads take about <output></output> ms or more
-          <input type="range" name="autoFakeMs" min="40" max="600" step="10" />
-        </label>
-        <label>
-          Ghost notes: reload after a pause of <output></output> ms
-          <input type="range" name="fakeIdleMs" min="100" max="1500" step="50" />
-        </label>
-        <label>
           Reload
           <select name="reloadScope">
             <option value="page">only the page on screen (Verovio select)</option>
             <option value="full">the whole file</option>
           </select>
         </label>
+        <!-- Closed by default: on the way down the sheet, a finger scrolling over a slider moves it. -->
+        <details>
+          <summary>Thresholds (sliders)</summary>
+          <label>
+            Flick window (lift sooner for one step) <output></output> ms
+            <input type="range" name="swipeWindowMs" min="100" max="500" step="10" />
+          </label>
+          <label>
+            Hold still this long to arm a drag box <output></output> ms
+            <input type="range" name="holdMs" min="150" max="800" step="25" />
+          </label>
+          <label>
+            Scrub direction (horizontal or vertical) judged over the first <output></output> px
+            <input type="range" name="axisPx" min="8" max="60" step="2" />
+          </label>
+          <label>
+            Scrub step <output></output> px of travel
+            <input type="range" name="scrubStepPx" min="8" max="80" step="2" />
+          </label>
+          <label>
+            Scrub steps back only <output></output> px past a step (hysteresis)
+            <input type="range" name="scrubBackPx" min="0" max="20" step="1" />
+          </label>
+          <label>
+            Scrub turns onto the other axis after <output></output> px across
+            <input type="range" name="turnPx" min="10" max="120" step="5" />
+          </label>
+          <label>
+            Minimum swipe length <output></output> px
+            <input type="range" name="swipeMinPx" min="15" max="120" step="5" />
+          </label>
+          <label>
+            Movement ignored as a tap <output></output> px
+            <input type="range" name="slopPx" min="2" max="30" step="1" />
+          </label>
+          <label>
+            Tap reach around a notehead <output></output> px
+            <input type="range" name="tapReachPx" min="0" max="40" step="2" />
+          </label>
+          <label>
+            Two-finger scrub step <output></output> px of travel
+            <input type="range" name="twoStepPx" min="8" max="80" step="2" />
+          </label>
+          <label>
+            Two-finger flick up/down jumps an octave when at least <output></output> px long
+            <input type="range" name="octaveMinPx" min="40" max="300" step="10" />
+          </label>
+          <label>
+            … and at least <output></output> px/ms fast
+            <input type="range" name="octaveSpeed" min="0.3" max="4" step="0.1" />
+          </label>
+          <label>
+            One-sided slide (accidentals): one finger slides <output></output> px sideways (0 is off)…
+            <input type="range" name="sideMovePx" min="0" max="60" step="2" />
+          </label>
+          <label>
+            …while the other stays within <output></output> px
+            <input type="range" name="sideStillPx" min="2" max="30" step="1" />
+          </label>
+          <label>
+            …and ♭ / ♯ / ♮ after <output></output> px of slide
+            <input type="range" name="sideAccidPx" min="10" max="80" step="2" />
+          </label>
+          <label>
+            Dots: two fingers still for <output></output> ms, then one lifts…
+            <input type="range" name="dotHoldMs" min="0" max="600" step="25" />
+          </label>
+          <label>
+            …and taps again within <output></output> ms (0 is off)
+            <input type="range" name="dotTapMs" min="0" max="1500" step="50" />
+          </label>
+          <label>
+            …each finger moving at most <output></output> px
+            <input type="range" name="dotStillPx" min="4" max="60" step="2" />
+          </label>
+          <label class="check">
+            <input type="checkbox" name="twoModeLock" />
+            Two-finger mode lock (scrubs keep their axis; lift both fingers between edits)
+          </label>
+          <label>
+            Two-finger session: both fingers still <output></output> ms closes a segment (0 is off)
+            <input type="range" name="twoRestMs" min="0" max="800" step="25" />
+          </label>
+          <label>
+            Facsimile strip: <output></output> % of the score area
+            <input type="range" name="stripPct" min="15" max="70" step="5" />
+          </label>
+          <label>
+            Entry pane: <output></output> px per staff position (line or space)
+            <input type="range" name="paneStepPx" min="10" max="30" step="1" />
+          </label>
+          <label>
+            Entry pane: show the ghost after <output></output> ms (a second finger sooner makes it two-finger)
+            <input type="range" name="paneGhostDelayMs" min="0" max="200" step="10" />
+          </label>
+          <label>
+            Entry pane: slide sideways <output></output> px for ♯ (right) or ♭ (left); 0 is off
+            <input type="range" name="paneAccidPx" min="0" max="80" step="2" />
+          </label>
+          <label>
+            Auto uses ghost notes when reloads take about <output></output> ms or more
+            <input type="range" name="autoFakeMs" min="40" max="600" step="10" />
+          </label>
+          <label>
+            Ghost notes: reload after a pause of <output></output> ms
+            <input type="range" name="fakeIdleMs" min="100" max="1500" step="50" />
+          </label>
+        </details>
         <div class="stats">
           <span>Edit reload times for this score</span>
           <output id="reload-stats"></output>
