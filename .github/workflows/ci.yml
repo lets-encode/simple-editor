@@ -33,8 +33,10 @@ jobs:
         working-directory: spike
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
+      # The unit tests run in browsers too.
       - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm test
+      - run: npm run test:every-page
       - run: npm run e2e
       - uses: actions/upload-artifact@v4
         if: failure()

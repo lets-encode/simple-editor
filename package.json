@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:every-page": "VITE_EVERY_PAGE=1 vitest run --project 'browser (chromium)' src/render/extract/every-page",
     "e2e": "npm run build:site && playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run e2e"
   },
@@ -27,6 +28,7 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.65.0",
     "@types/node": "^22.20.7",
+    "@vitest/browser-playwright": "^5.1.2",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "typescript": "^6.0.3",

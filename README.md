@@ -86,11 +86,11 @@ Proofs of concept, each tried on real phones:
 - A **facsimile sheet**: the page image the encoding came from, following the selection, with
   highlighted zones; tapping a zone selects its measure.
 - An **entry pane** for entering notes: slide on its staff to choose a pitch, lift to enter it, and
-  move on through the bar; empty bars show slots to enter into.
+  move on through the measure; empty measures show slots to enter into.
 - Offline use as an installable web app, and edits kept in the browser.
 
 Not yet built: entering rests and chords, ties, beams, slurs and other kinds of element, and
-checks on bar lengths. Corrections come first; the full design is still being worked out.
+checks on measure lengths. Corrections come first; the full design is still being worked out.
 
 ## Working on the editor
 
@@ -99,8 +99,9 @@ repository's root:
 
 ```
 npm install
-npm run dev          the editor's page, for now a placeholder
-npm run check        type-check, lint, unit tests, and the end-to-end tests
+npm run dev               the editor's page, for now a placeholder
+npm run check             type-check, lint, unit tests, and the end-to-end tests
+npm run test:every-page   compares every page we draw with Verovio's layout of the whole score
 ```
 
 `npm run check` also builds the site as it is published, the editor at the root and the prototype
