@@ -10,7 +10,7 @@ export const PROMPTS = [
   { ask: 'one.scrub.h', text: 'One finger: slide sideways for several steps, then a little back.', times: 3 },
   { ask: 'one.scrub.v', text: 'One finger: slide up or down for several steps, then a little back.', times: 3 },
   { ask: 'one.scrub.turn', text: 'One finger: slide sideways, then turn up or down without lifting.', times: 3 },
-  { ask: 'one.box', text: 'One finger: hold still until it buzzes, then drag a box.', times: 3 },
+  { ask: 'one.box', text: 'One finger: hold still for half a second, then drag a box.', times: 3 },
 
   { ask: 'two.flick.up', text: 'Tap a note first. Then two fingers: a short flick up.', times: 3 },
   { ask: 'two.flick.down', text: 'Two fingers: a short flick down.', times: 3 },
@@ -21,7 +21,7 @@ export const PROMPTS = [
   { ask: 'two.scrub.v', text: 'Two fingers: slide up or down for several steps, then a little back.', times: 3 },
   { ask: 'two.scrub.h', text: 'Two fingers: slide sideways for several steps, then a little back.', times: 3 },
   { ask: 'two.scrub.turn', text: 'Two fingers: slide up or down, then turn sideways without lifting.', times: 3 },
-  { ask: 'two.scrub.rest', text: 'Two fingers: slide, rest until it buzzes, then slide on.', times: 3 },
+  { ask: 'two.scrub.rest', text: 'Two fingers: slide, rest for half a second without lifting, then slide on.', times: 3 },
   { ask: 'two.side.left', text: 'Right finger still, left finger slides away from it.', times: 3 },
   { ask: 'two.side.left.inward', text: 'Right finger still, left finger slides towards it.', times: 3 },
   { ask: 'two.side.right', text: 'Left finger still, right finger slides away from it.', times: 3 },
