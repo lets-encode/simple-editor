@@ -19,6 +19,7 @@ Open the "Network" address Vite prints on a phone or tablet on the same network.
 - Showing edits (⚙): *Real* reloads Verovio after every step. *Ghost* draws the new note at once, in pink over the faded original, and reloads when you pause. *Auto* (the default) uses ghosts while the median of recent reloads is above a threshold (150 ms). By default only the page on screen is reloaded, with Verovio's `select()`, keeping the full layout's line breaks; ⚙ can switch to reloading the whole file for comparison.
 - Keyboard: arrows navigate, Shift+arrows grow the selection, Alt+arrows step duration and pitch (Alt+Shift+↑/↓ an octave), Escape selects none, PageUp/PageDown turn pages, +/− zoom.
 - ⚙ opens the score choice and the gesture thresholds: flick window, hold time, the distance over which a scrub's direction is judged, the scrub step, how far across a scrub must move to turn, the two-finger scrub step, and the octave flick's length and speed.
+- ⚙ → *Record touches* asks for one gesture after another and saves what the fingers did, and what the recogniser made of it, as a file: the tests for the production editor's recogniser (`src/traces.js`). Edits made meanwhile are not kept.
 
 Fixtures: Chopin, Mazurka op. 6 no. 1 (MEI sample encodings, MEI 5.1); Beethoven, Sonatina in G,
 WoO Anh. 5 no. 1 (Breitkopf encoding, from mei-friend).

@@ -13,6 +13,8 @@ import { Facsimile, measureFrame } from './facsimile.js';
 import { EntryPane } from './pane.js';
 import { clefAt, pitchName, insertNote, durationAfter } from './entry.js';
 import { applyAccidental, accidSnapshot, movePitch, PitchKeeper } from './accid.js';
+import { TraceRecorder } from './traces.js';
+import { openTracePanel } from './trace-panel.js';
 
 const stage = document.getElementById('stage');
 const scoreEl = document.getElementById('score');
@@ -21,6 +23,7 @@ const hudGesture = document.getElementById('hud-gesture');
 const hudSelection = document.getElementById('hud-selection');
 const settingsDialog = document.getElementById('settings');
 const mainEl = document.getElementById('main');
+const workEl = document.getElementById('work');
 const paneEl = document.getElementById('pane');
 const caretEl = document.getElementById('caret');
 const slotsEl = document.getElementById('slots');
@@ -28,6 +31,7 @@ const edgePrev = document.getElementById('edge-prev');
 const edgeNext = document.getElementById('edge-next');
 
 const settings = loadSettings();
+const traces = new TraceRecorder(workEl, settings);
 
 // Selection state. `fromDrag` marks a selection made by drag-box (or Shift+arrow), which swipes
 // grow instead of replace. `cursor` is the element single-step navigation starts from. `before`
@@ -852,7 +856,7 @@ function toStage(r) {
 }
 
 function wireGestures() {
-  attachGestures(document.getElementById('work'), () => settings, {
+  attachGestures(workEl, () => settings, traces.watch({
     // The path, not the target: the pane redraws on touch, detaching the element touched.
     claims: (e) => !e.composedPath().some((n) => n === paneEl || n === edgePrev || n === edgeNext),
     onTap(x, y) {
@@ -985,7 +989,7 @@ function wireGestures() {
       armIdleReload();
       hud(`ignored: ${reason}`);
     },
-  });
+  }));
 
   // A chevron turns to the nearest page holding more of the selection, keeping the selection.
   for (const [chev, sign] of [[edgePrev, -1], [edgeNext, 1]]) {
@@ -1099,6 +1103,8 @@ function saveNow() {
 
 // Edits are kept shortly after they settle, and at once when the page is hidden or closed.
 function scheduleSave() {
+  // What is played while recording touches is not meant for the score.
+  if (traces.recording) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 600);
 }
@@ -1114,6 +1120,14 @@ document.getElementById('edits-revert').addEventListener('click', () => {
   discardEdits(fixtureKey);
   editsOk = true;
   loadFixture(fixtureKey, true);
+});
+
+document.getElementById('record-traces').addEventListener('click', () => {
+  settingsDialog.close();
+  flush();
+  if (saveTimer) saveNow();
+  // Closing the panel brings back the score as it was before.
+  openTracePanel(traces, () => loadFixture(fixtureKey));
 });
 
 async function loadFixture(key, original = false) {
@@ -1180,7 +1194,7 @@ async function main() {
   });
   setPaneSide();
   // Exposed for inspection from the browser console.
-  window.spike = { score, sel, settings, fac, pane, entry, get doc() { return doc; } };
+  window.spike = { score, sel, settings, fac, pane, entry, traces, get doc() { return doc; } };
   const barActions = {
     page: turnPage,
     zoom,

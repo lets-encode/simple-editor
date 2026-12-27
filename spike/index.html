@@ -50,6 +50,21 @@
         </section>
       </div>
       <nav id="bar" aria-label="Controls"></nav>
+      <!-- Lies over the bar while touches are recorded; see src/trace-panel.js. -->
+      <section id="trace-panel" aria-label="Recording touches" hidden>
+        <small data-part="progress"></small>
+        <p data-part="text"></p>
+        <div class="row">
+          <output data-part="count"></output>
+          <button type="button" data-part="drop">Drop last</button>
+          <button type="button" data-part="back">Back</button>
+          <button type="button" data-part="next">Next</button>
+        </div>
+        <div class="row">
+          <button type="button" data-part="save">Save file</button>
+          <button type="button" data-part="close">Close</button>
+        </div>
+      </section>
     </div>
 
     <dialog id="settings">
@@ -225,6 +240,10 @@
           <span>Edits are kept in this browser, per score</span>
           <output id="edits-state"></output>
           <button type="button" id="edits-revert">Revert this score to the original</button>
+        </div>
+        <div class="stats">
+          <span>Record touches, as tests for the new editor. Changes to the score are not kept meanwhile.</span>
+          <button type="button" id="record-traces">Record touches</button>
         </div>
         <menu>
           <button type="button" value="reset" id="settings-reset">Defaults</button>
