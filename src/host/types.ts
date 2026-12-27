@@ -50,7 +50,7 @@ export interface HostControls {
 export type TextToken = string;
 
 /**
- * What the user hands back beside the document: a verdict, flags on bars. Which values there
+ * What the user hands back beside the document: a verdict, flags on measures. Which values there
  * are is not settled, so they are not typed yet.
  */
 export type HandBack = Partial<Record<HandBackId, unknown>>;

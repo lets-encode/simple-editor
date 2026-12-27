@@ -18,7 +18,7 @@ export const VOCABULARY = 1;
 export const MODES = ['note', 'beam', 'slur', 'marks'] as const;
 
 /** Modes that are planned and not designed. A profile that names one is refused. */
-export const RESERVED_MODES = ['dynamics', 'text', 'signs', 'bar', 'layout'] as const;
+export const RESERVED_MODES = ['dynamics', 'text', 'signs', 'measure', 'layout'] as const;
 
 /**
  * A mode's groups. A group carries its gesture, its keys and its buttons together: leaving it
@@ -85,7 +85,7 @@ export const BRING_OUT = [
 ] as const;
 
 /** What the user can hand back beside the document. Expected to change. */
-export const HAND_BACK = ['verdict', 'flag-bar'] as const;
+export const HAND_BACK = ['verdict', 'flag-measure'] as const;
 
 /** The profiles that ship with the editor, by name: what standalone offers. */
 export const SHIPPED = ['notes', 'lines', 'marks'] as const;

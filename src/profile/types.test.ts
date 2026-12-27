@@ -17,7 +17,7 @@ describe('a task profile', () => {
       ],
       edit: [{ mode: 'slur', groups: ['start', 'end', 'placement'], kinds: ['slur', 'tie'] }],
       bringOut: ['slur', 'tie'],
-      handBack: ['verdict', 'flag-bar'],
+      handBack: ['verdict', 'flag-measure'],
     } satisfies Profile;
     expect(profile.edit).toHaveLength(1);
   });
