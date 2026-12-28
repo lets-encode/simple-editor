@@ -333,6 +333,24 @@ function clearSelection() {
   apply();
 }
 
+// What a tap on empty space has just deselected, and when. If two fingers follow at once, the tap was
+// one of them brushing the glass early, and they take the selection back.
+const BRUSH_MS = 1000;
+let deselected = null;
+
+function deselectByTap() {
+  deselected = sel.ids.size ? { was: { ...sel }, at: performance.now() } : null;
+  clearSelection();
+}
+
+function takeBackDeselected() {
+  if (deselected && !sel.ids.size && performance.now() - deselected.at < BRUSH_MS) {
+    Object.assign(sel, deselected.was);
+    apply();
+  }
+  deselected = null;
+}
+
 /** The caret before `it`, with nothing selected. */
 function showBefore(it) {
   sel.ids = new Set();
@@ -862,7 +880,7 @@ function wireGestures() {
     onTap(x, y) {
       const it = score.hit(x, y, settings.tapReachPx);
       if (!it) {
-        clearSelection();
+        deselectByTap();
         hud('tap on empty space — selected none');
       } else if (sel.fromDrag && sel.ids.has(it.id)) {
         sel.ids.delete(it.id);
@@ -936,6 +954,7 @@ function wireGestures() {
         boxEl.hidden = true;
         apply();
       }
+      takeBackDeselected();
       hud('two fingers');
     },
     onTwoSwipe(dir, { dist, ms, speed }) {
