@@ -29,11 +29,9 @@ export const DEFAULTS = {
   slopPx: 10,
   tapReachPx: 16,
   twoStepPx: 24,
-  // From the recording of 2026-12-27: short flicks were 102–156 px long, long ones 256–339 px, and
-  // their speeds overlapped. So the length decides, and the speed is as good as off.
-  octaveMinPx: 180,
-  octaveSpeed: 0.3,
-  // From the same recording: at 20 and 8 px, 5 of 52 two-finger gestures were taken for the wrong kind.
+  octaveMinPx: 100,
+  octaveSpeed: 1.2,
+  // From the recording of 2026-12-27: at 20 and 8 px, 5 of 52 two-finger gestures were taken for the wrong kind.
   sideMovePx: 28,
   sideStillPx: 12,
   sideAccidPx: 30,
