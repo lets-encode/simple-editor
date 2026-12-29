@@ -18,7 +18,8 @@ export function verovioOptions({ width, height, scale }: LayoutOptions, breaks: 
     pageMarginBottom: 40,
     pageMarginLeft: 30,
     pageMarginRight: 30,
-    adjustPageHeight: false,
+    // A page that is drawn may be taller than the stage, so that nothing on it is cut off.
+    adjustPageHeight: breaks === 'encoded',
     breaks,
     // Every movement. By default Verovio draws only the first.
     mdivAll: true,

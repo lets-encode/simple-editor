@@ -57,6 +57,6 @@ export const controlled = (page: Page) => page.waitForFunction(() => navigator.s
 /** The prototype has drawn a score. */
 export const spikeIsUp = (page: Page) => expect(page.locator('#score svg').first()).toBeVisible({ timeout: 30_000 });
 
-/** The editor's placeholder is on show, with the build it names. */
+/** The editor's front page is on show, with the build it names. */
 export const BUILD = /^Build \d{4}-\d\d-\d\d \d\d:\d\d UTC · [0-9a-f]{7}\+?$/;
 export const editorIsUp = (page: Page) => expect(page.locator('#build')).toHaveText(BUILD, { timeout: 30_000 });

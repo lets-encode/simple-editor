@@ -17,7 +17,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:every-page": "VITE_EVERY_PAGE=1 vitest run --project 'browser (chromium)' src/render/extract/every-page",
+    "test:every-page": "VITE_EVERY_PAGE=1 vitest run --project 'browser (chromium)' src/render/extract/every-page src/render/pages/every-measure",
     "e2e": "npm run build:site && playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run e2e"
   },

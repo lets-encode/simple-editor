@@ -23,17 +23,16 @@
       }
       body {
         margin: 0;
-        display: grid;
-        place-items: center;
-        padding: 24px 16px;
-        padding-bottom: max(24px, env(safe-area-inset-bottom));
         font: 16px/1.55 system-ui, sans-serif;
         color: var(--fg);
         background: var(--bg);
       }
-      main {
-        width: 100%;
-        max-width: 26rem;
+      /* It scrolls by itself: a scroll bar of the whole page would change the size of the score. */
+      #front-page {
+        height: 100%;
+        overflow: auto;
+        padding: 24px max(16px, 50% - 13rem);
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
         text-align: center;
       }
       img {
@@ -45,22 +44,55 @@
         font-style: italic;
         color: var(--quiet);
       }
-      .spike {
+      /* Stays in view, wherever in the list the score was chosen. */
+      #status {
+        position: sticky;
+        top: -24px;
+        z-index: 1;
+        margin: 0;
+        padding: 0.5rem 0;
+        background: var(--bg);
+      }
+      #status:empty {
+        display: none;
+      }
+      .scores {
+        margin: 1.5rem 0;
+        padding: 0;
+        list-style: none;
+      }
+      .scores a,
+      .card {
+        position: relative;
         display: block;
-        margin: 1.5rem 0 2rem;
-        padding: 0.9rem 1rem;
+        margin: 0.5rem 0;
+        padding: 0.7rem 1rem;
         border: 1px solid var(--edge);
         border-radius: 10px;
         color: inherit;
         text-decoration: none;
       }
-      .spike strong {
+      .scores strong,
+      .card strong {
         display: block;
         color: var(--accent);
       }
-      .spike span {
+      .scores span,
+      .card span {
         font-size: 0.9rem;
         color: var(--quiet);
+      }
+      .card:focus-within {
+        outline: 2px solid var(--accent);
+      }
+      #file {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+      }
+      [hidden] {
+        display: none !important;
       }
       #build {
         font-size: 0.8rem;
@@ -70,16 +102,24 @@
     </style>
   </head>
   <body>
-    <main>
+    <main id="front-page">
       <img src="./simple-editor.svg" alt="simple editor" width="384" height="63" />
       <p class="motto">a simple editor that hides the MEI</p>
-      <p>The editor is being built, and there is nothing to try here yet.</p>
-      <a class="spike" href="./spike/">
+      <p>The editor is being built. For now it opens a score and turns its pages. Nothing can be changed yet.</p>
+      <p id="status" role="status"></p>
+      <ul class="scores" id="scores"></ul>
+      <label class="card">
+        <strong>Open a file</strong>
+        <span>an MEI file on this device; it is not sent anywhere</span>
+        <input type="file" id="file" />
+      </label>
+      <a class="card" href="./spike/">
         <strong>Open the gesture prototype</strong>
         <span>the throwaway spike the editor's design was tried on</span>
       </a>
       <p id="build"></p>
     </main>
+    <div id="editor"></div>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

@@ -1,0 +1,59 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  color: var(--fg);
+  background: var(--bg);
+}
+.viewer .stage {
+  flex: 1;
+  min-height: 0;
+  /* A system can be taller than the stage. */
+  overflow: hidden auto;
+  color: #000;
+  background: #fff;
+  /* No pinching: the zoom has buttons. */
+  touch-action: pan-y;
+}
+.viewer .stage svg {
+  display: block;
+}
+.viewer .position {
+  flex: none;
+  width: calc(100% - 24px);
+  height: 28px;
+  margin: 0 12px;
+  accent-color: var(--accent);
+}
+.viewer .controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+.viewer .where {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+.viewer button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  touch-action: manipulation;
+}
+.viewer button:disabled {
+  opacity: 0.35;
+}

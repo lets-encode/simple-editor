@@ -22,7 +22,7 @@ it('draws the page asked for, and answers each call with its own', async () => {
 it('breaks music into systems and pages, in all movements', async () => {
   const ids = Array.from({ length: 60 }, (_, i) => `m${i}`);
   const [one, two] = [ids.slice(0, 30), ids.slice(30)].map((half) => movement(half.map((id) => measure(id)).join('')));
-  const pages = await engine.layOut(mei(one ?? '', two ?? ''), PAGE);
+  const { pages } = await engine.layOut(mei(one ?? '', two ?? ''), PAGE);
   expect(pages.length).toBeGreaterThan(1);
   expect(pages.flat(2)).toEqual(ids);
 });

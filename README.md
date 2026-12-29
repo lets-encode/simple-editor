@@ -26,8 +26,8 @@ shortcuts, but it has been tried and tuned on phones only.
 The prototype lives in [`spike/`](spike/). It is built with [Vite](https://vite.dev/), vanilla
 JavaScript and [Verovio](https://www.verovio.org/) 6.3.
 
-The editor itself is being built at the repository's root, in [`src/`](src/). Nothing of it can be
-tried yet.
+The editor itself is being built at the repository's root, in [`src/`](src/). So far it opens a score
+and turns its pages, at <https://lets-encode.github.io/simple-editor/>; it cannot change anything yet.
 
 ## Try it
 

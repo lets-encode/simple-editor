@@ -15,14 +15,19 @@ export interface PageMeasures {
   systemEnds: readonly number[];
 }
 
+export function lastMeasureOf({ firstMeasure, systemEnds }: PageMeasures): number {
+  return systemEnds.at(-1) ?? firstMeasure;
+}
+
 export interface PageExtract {
   mei: string;
   /** Which page of `mei` is the one asked for, counted from 1. */
   page: number;
 }
 
-export function extractPage({ dom, index }: MeiDocument, { firstMeasure, systemEnds }: PageMeasures): PageExtract {
-  const lastMeasure = systemEnds.at(-1) ?? firstMeasure;
+export function extractPage({ dom, index }: MeiDocument, page: PageMeasures): PageExtract {
+  const { firstMeasure, systemEnds } = page;
+  const lastMeasure = lastMeasureOf(page);
   const range = {
     from: Math.max(firstMeasure - 1, 0),
     to: Math.min(lastMeasure + 1, index.measures.length - 1),

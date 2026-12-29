@@ -4,7 +4,7 @@ import { VerovioToolkit } from 'verovio/esm';
 import createVerovioModule from 'verovio/wasm';
 import type { EngineRequest, EngineResult, ReplyMessage, RequestMessage } from './messages';
 import { systemsIn } from './systems';
-import type { LayoutOptions, PageSystems } from './types';
+import type { LaidOut, LayoutOptions, PageSystems } from './types';
 import { verovioOptions } from './verovio-options';
 
 const startToolkit = async () => new VerovioToolkit(await createVerovioModule());
@@ -32,11 +32,12 @@ function answer(verovio: VerovioToolkit, request: EngineRequest): EngineResult {
   }
 }
 
-function layOut(verovio: VerovioToolkit, mei: string, options: LayoutOptions): PageSystems[] {
+function layOut(verovio: VerovioToolkit, mei: string, options: LayoutOptions): LaidOut {
+  const start = performance.now();
   load(verovio, mei, options, 'auto');
   const pages: PageSystems[] = [];
   for (let page = 1; page <= verovio.getPageCount(); page++) pages.push(systemsIn(verovio.renderToSVG(page)));
-  return pages;
+  return { pages, milliseconds: performance.now() - start };
 }
 
 function load(verovio: VerovioToolkit, mei: string, options: LayoutOptions, breaks: 'auto' | 'encoded'): void {

@@ -1,5 +1,5 @@
 import type { EngineRequest, EngineResult, ReplyMessage, RequestMessage } from './messages';
-import type { Engine, PageSystems } from './types';
+import type { Engine, LaidOut } from './types';
 
 interface Waiting {
   resolve(result: EngineResult): void;
@@ -34,7 +34,7 @@ export function startEngine(): Engine {
   worker.onerror = (event) => rejectAll(`The engine failed: ${event.message}`);
 
   return {
-    layOut: (mei, options) => ask({ call: 'layOut', mei, options }) as Promise<PageSystems[]>,
+    layOut: (mei, options) => ask({ call: 'layOut', mei, options }) as Promise<LaidOut>,
     draw: (mei, page, options) => ask({ call: 'draw', mei, page, options }) as Promise<string>,
     close() {
       worker.terminate();
