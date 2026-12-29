@@ -144,7 +144,13 @@ export class Pager {
       await layout.workTowards(wanted);
     } catch (error) {
       if (layout === this.#layout && wanted === this.#wanted) this.#giveUp(error);
+      return;
     }
+    if (layout !== this.#layout || !this.#wanted || wanted === this.#wanted) return;
+    // The user has moved on, as when dragging. Without a look at what was found on the way, a drag
+    // that is faster than the layout would show nothing until it ends.
+    const onTheWay = layout.find(wanted);
+    if (onTheWay && !layout.find(this.#wanted)) await this.#draw(onTheWay);
   }
 
   async #draw(page: PageMeasures): Promise<void> {
@@ -158,7 +164,8 @@ export class Pager {
     } catch (error) {
       if (layout !== this.#layout) return;
       this.#drawn = page; // not again
-      this.#giveUp(error);
+      // If the user has moved on, nobody waits for this page any more.
+      if (page === this.#page && !this.#wanted) this.#giveUp(error);
     }
   }
 

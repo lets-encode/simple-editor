@@ -171,6 +171,36 @@ describe('a jump ahead of the background layout', () => {
     }
   });
 
+  it('shows pages on the way while the user keeps moving, and ends where they stop', async () => {
+    const { pager, engine, shown, onShow, untilDrawn } = open(2000);
+    await untilDrawn();
+    // The next position comes before each answer, as when dragging fast.
+    for (let measure = 500; measure < 1500; measure += 50) {
+      pager.goTo(measure);
+      await engine.answerNext();
+    }
+    expect(shown.length).toBeGreaterThan(5);
+    const firsts = shown.map(({ firstMeasure }) => firstMeasure);
+    expect(firsts).toEqual([...firsts].sort((a, b) => a - b));
+    await engine.answerAll();
+    expect(onShow()).toEqual([1450, 1455]);
+  });
+
+  it('goes on to where the user is when a page on the way cannot be drawn', async () => {
+    const { pager, engine, onShow, onFailure, untilDrawn } = open(2000);
+    await untilDrawn();
+    pager.goTo(500);
+    await engine.answerNext(); // the piece that was under way
+    pager.goTo(900);
+    await engine.answerNext();
+    expect(engine.waiting[0]?.measures[0]).toBe('m500');
+    expect(engine.waiting[0]?.kind).toBe('draw');
+    await engine.failNext();
+    await engine.answerAll();
+    expect(onFailure).not.toHaveBeenCalled();
+    expect(onShow()).toEqual([900, 905]);
+  });
+
   it('follows the latest of many', async () => {
     const { pager, engine, onShow } = open(1000);
     for (const measure of [900, 200, 640, 333]) pager.goTo(measure);
