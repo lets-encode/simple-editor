@@ -23,7 +23,9 @@ export function drawnElements(svg: string, index: ScoreIndex): DrawnElements {
       if (tiesSeen.has(curve)) continue;
       tiesSeen.add(curve);
     }
-    const key = index.element(group.id) ? `${name} #${group.id}` : name;
+    // Verovio gives its own signs random ids, and now and then one is the id of something else in the file.
+    const isInDocument = index.element(group.id)?.localName === name;
+    const key = isInDocument ? `${name} #${group.id}` : name;
     drawn.set(key, (drawn.get(key) ?? 0) + 1);
   }
   return drawn;
