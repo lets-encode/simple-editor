@@ -54,7 +54,7 @@ export function openTracePanel(recorder, onClose) {
 function download(text) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  link.download = `pointer-traces-${new Date().toISOString().slice(0, 16).replace(/[-:]/g, '')}.json`;
+  link.download = 'pointer-traces.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }

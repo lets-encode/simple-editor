@@ -86,14 +86,16 @@ export class TraceRecorder {
     if (this.traces.at(-1)?.asked === asked) this.traces.pop();
   }
 
-  /** Everything recorded so far, as the text of a file. */
+  /**
+   * Everything recorded so far, as the text of a file. The file may become public, so it does not say
+   * when it was recorded, and names the browser only by its name and main version.
+   */
   toFile() {
     return JSON.stringify({
       format: 'simple-editor pointer traces',
-      version: 1,
-      recorded: new Date().toISOString(),
+      version: 2,
       build: __BUILD__,
-      browser: navigator.userAgent,
+      browser: browserName(navigator.userAgent),
       screen: { width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio },
       thresholds: Object.fromEntries(THRESHOLDS.map((name) => [name, this.settings[name]])),
       traces: this.traces,
@@ -127,6 +129,16 @@ export class TraceRecorder {
   #step(...step) {
     if (this.recording) this.traces.at(-1)?.steps.push([performance.now() - this.start, ...step]);
   }
+}
+
+/** 'Firefox 162' for a whole user agent. Chrome's also names Safari, and Edge's names both. */
+export function browserName(userAgent) {
+  const names = [['Edg', 'Edge'], ['Firefox', 'Firefox'], ['Chrome', 'Chrome'], ['Version', 'Safari']];
+  for (const [token, name] of names) {
+    const version = userAgent.match(new RegExp(`\\b${token}\\w*/(\\d+)`))?.[1];
+    if (version) return `${name} ${version}`;
+  }
+  return 'unknown';
 }
 
 /** A handler's argument as plain data: a drag box arrives as a DOMRect. */
